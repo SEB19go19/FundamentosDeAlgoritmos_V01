@@ -1,6 +1,6 @@
 ﻿// See https://aka.ms/new-console-template for more information
 
-Console.WriteLine("dame tu peso");
+Console.WriteLine("dame tu peso porfavor");
 float peso = Convert.ToSingle(Console.ReadLine());
 Console.WriteLine("dame tu altura en metros");
 float altura = Convert.ToSingle(Console.ReadLine());
