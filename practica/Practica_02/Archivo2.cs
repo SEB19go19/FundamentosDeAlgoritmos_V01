@@ -9,5 +9,6 @@ namespace Practica_02
     internal class Archivo2
     {
         //practicando aqui
+        //agregando lineas 
     }
 }
