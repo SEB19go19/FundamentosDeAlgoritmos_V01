@@ -1,100 +1,167 @@
-﻿// See https://aka.ms/new-console-template for more information
-
-//Variables
-using System.Timers;
-
-string nombre;
-double distancia;
-int hora;
-int tipoVehiculo;
-
-double totalFinal = 0;
-bool horaPico=false;
-
-//Datos de los carros
-string modeloDelCarro = "";
-double tarifaBase = 0;
-double costoKlm = 0;
+﻿using System;
 
 
-//Ingreso de datos - almacenamiento
-Console.WriteLine("Dame tu nombre");
-nombre = Console.ReadLine();
+Console.Write("Ingrese el numero de viajes realizados en el dia");
+int n = int.Parse(Console.ReadLine());
 
-Console.WriteLine("Cual es la distancia");
-distancia = Convert.ToDouble(Console.ReadLine());
+//creamso los arrays
+double[] tarifas = new double[n];
+bool[] picoHora = new bool[n];
 
-Console.WriteLine("que hora es");
-hora = Convert.ToInt32(Console.ReadLine());
-
-Console.WriteLine("tipo de vehiculo");
-tipoVehiculo = Convert.ToInt32(Console.ReadLine()); 
-
-
-switch (tipoVehiculo)
+//hacemos un bucle usando la cantidad de viajes realizados
+for (int i = 0; i < n; i++)
 {
-    case 1:
-        modeloDelCarro = "Economico";
-        tarifaBase = 2.00;
-        costoKlm = 1.5;
-        break;
-    case 2:
-        modeloDelCarro = "Confortable";
-        tarifaBase = 3.00;
-        costoKlm = 2;
-        break;
-    case 3:
-        modeloDelCarro = "Premium";
-        tarifaBase = 5.00;
-        costoKlm = 3;
-        break;
-    case 4:
-        modeloDelCarro = "Moto";
-        tarifaBase = 1.50;
-        costoKlm = 1;
-        break;
-    default:
-        Console.WriteLine("alternativa no valida");
-        break;
+    Console.WriteLine($"         Datos del viaje #{i + 1}      ");
+    Console.WriteLine("=========================================");
+
+    double distancia;
+    int hora;
+    int tipoVehiculo;
+    bool datosValidos = false;
+
+    do
+    {
+        //lee mos los datos
+        Console.Write("Distancia del viaje: ");
+        distancia = double.Parse(Console.ReadLine());
+
+        Console.Write("Hora de salida (0-23): ");
+        hora = int.Parse(Console.ReadLine());
+
+        Console.WriteLine("Tipo de vehículo:");
+        Console.WriteLine("  1. Económico\n  2. Confort\n  3. Premium\n  4. Moto");
+        tipoVehiculo = int.Parse(Console.ReadLine());
+
+        // usamso la funcion que he creado
+        datosValidos = EsValido(distancia, hora, tipoVehiculo);
+
+        if (!datosValidos)
+        {
+            Console.WriteLine("\nDatos inválidos detectados.");
+            Console.WriteLine("- La distancia debe ser mayor a 0.");
+            Console.WriteLine("- La hora debe estar en el rango de 0 a 23.");
+            Console.WriteLine("- El tipo de vehículo debe ser una opción entre 1 y 4.\n");
+        }
+
+    } while (!datosValidos); // Repite 
+
+    tarifas[i] = CalcularTarifa(distancia, hora, tipoVehiculo);
+    picoHora[i] = EsHoraPico(hora);
+
+    Console.WriteLine($"\n Los datos estan bien del viaje #{i + 1} -  Tarifa calculada: S/ {tarifas[i]}");
 }
 
+// Resumen total
+Console.WriteLine("           RESUMEN FINAL DE CIERRE DE TURNO       ");
+Console.WriteLine("=================================================");
+Console.WriteLine($" Número total de viajes registrados : {n}");
+Console.WriteLine($" Total ganado en el turno           : S/ {CalcularTotal(tarifas)}");
+Console.WriteLine($" Tarifa promedio del día            : S/ {CalcularPromedio(tarifas)}");
+Console.WriteLine($" Viaje más rentable (Máxima tarifa)  : S/ {EncontrarMaximo(tarifas)}");
+Console.WriteLine($" Viaje más económico (Mínima tarifa) : S/ {EncontrarMinimo(tarifas)}");
+Console.WriteLine($" Cantidad de viajes en hora pico     : {ContarHoraPico(picoHora)}");
 
-double FuncionCalcularPrecio (double tBase, double cKML, double dis, int hora)
+
+
+static bool EsHoraPico(int hora)
 {
-    double subtotal1 = tBase + (cKML * dis);
+    return (hora >= 7 && hora <= 9) || (hora >= 17 && hora <= 20);
+}
 
-    //vemos la hora
-    if (hora >= 7 && hora <= 9 || hora >= 17 && hora <=20)
+static bool EsValido(double distancia, int hora, int tipoVehiculo)
+{
+    return distancia > 0 && (hora >= 0 && hora <= 23) && (tipoVehiculo >= 1 && tipoVehiculo <= 4);
+}
+
+static double CalcularTarifa(double distancia, int hora, int tipoVehiculo)
+{
+    double tarifaBase = 0;
+    double costoKm = 0;
+
+    switch (tipoVehiculo)
     {
-        subtotal1 = subtotal1* 1.30;
-        horaPico = true;
-    }
-    else
-    {
-        horaPico =false;
+        case 1:
+            tarifaBase = 2.00; costoKm = 1.50; break;
+        case 2:
+            tarifaBase = 3.00; costoKm = 2.00; break;
+        case 3: 
+            tarifaBase = 5.00; costoKm = 3.00; break;
+        case 4:
+            tarifaBase = 1.50; costoKm = 1.00; break;
     }
 
-    //vemos la distancia
+    double subtotal = tarifaBase + (costoKm * distancia);
+
+    if (EsHoraPico(hora))
+    {
+        subtotal *= 1.30;
+    }
+
     if (distancia > 15)
     {
-        double descuento = subtotal1 * 0.05;
-        subtotal1 = (subtotal1 - descuento);
-    }
-    
-    //vemos el minimo
-    if(subtotal1 < 5)
-    {
-        totalFinal = 5;
-    }
-    else
-    {
-        totalFinal = subtotal1;
+        double descuento = subtotal * 0.05;
+        subtotal -= descuento;
     }
 
-    return totalFinal;
+    double tarifaFinal = Math.Max(subtotal, 5.00);
+    return Math.Round(tarifaFinal, 2);
 }
 
-Console.WriteLine($"{nombre} ,tienes que pagar: ");
-Console.WriteLine(FuncionCalcularPrecio(tarifaBase, costoKlm, distancia, tipoVehiculo));
+static double CalcularTotal(double[] tarifas)
+{
+    double total = 0;
+    foreach (double t in tarifas)
+    {
+        total += t;
+    }
+    return total;
+}
 
 
+static double CalcularPromedio(double[] tarifas)
+{
+    if (tarifas.Length == 0) return 0;
+    return CalcularTotal(tarifas) / tarifas.Length;
+}
+
+//vemos el array y vemos el mayor
+static double EncontrarMaximo(double[] tarifas)
+{
+    double max = tarifas[0];
+    for (int i = 1; i < tarifas.Length; i++)
+    {
+        if (tarifas[i] > max)
+        {
+            max = tarifas[i];
+        }
+    }
+    return max;
+}
+
+//vemos el array y vemos el menor
+static double EncontrarMinimo(double[] tarifas)
+{
+    double min = tarifas[0];
+    for (int i = 1; i < tarifas.Length; i++)
+    {
+        if (tarifas[i] < min)
+        {
+            min = tarifas[i];
+        }
+    }
+    return min;
+}
+
+//nos devuelve un int con la cantidad de servicios tomados en la hroa pico
+static int ContarHoraPico(bool[] picoHora)
+{
+    int contador = 0;
+    foreach (bool esPico in picoHora)
+    {
+        if (esPico)
+        {
+            contador++;
+        }
+    }
+    return contador;
+}
